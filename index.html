@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070b13">
+  <meta name="description" content="PCM LAB：围绕 PCM 脉冲编码调制与量化信噪比仿真实训设计的互动学习网站。可调节幅度、量化位数与压扩方式，实时观察抽样、量化误差、SQNR 与 A 律 8 bit 码字。">
+  <title>PCM LAB · 脉冲编码调制与量化信噪比互动实训</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css?v=4">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#lab" data-view="lab" aria-label="PCM LAB 互动实训台首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 18.5C5.2 18.5 5.2 10.5 7.4 10.5C9.6 10.5 9.6 22.5 11.8 22.5C14 25 14 7 16.2 7C18.4 7 18.4 25 20.6 25C22.8 25 22.8 13.5 25 13.5C27.2 13.5 27.2 18.5 29 18.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <b>PCM LAB</b>
+          <span>PULSE CODE MODULATION</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-btn is-active" type="button" data-view="lab" aria-current="page">实验台</button>
+        <button class="nav-btn" type="button" data-view="companding">A 律压扩</button>
+        <button class="nav-btn" type="button" data-view="compare">规律对比</button>
+        <button class="nav-btn" type="button" data-view="quiz">实训自测</button>
+        <button class="nav-btn" type="button" data-view="guide">实训指南</button>
+      </nav>
+
+      <div class="header-meta" aria-label="运行方式">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>本地实时计算 · 无需联网</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <noscript>
+      <div class="card" style="padding:18px;margin-bottom:16px;">
+        <strong>需要启用 JavaScript。</strong> 本网站的全部计算、交互和 SVG 图表都在浏览器本地完成，不向服务器发送数据。
+      </div>
+    </noscript>
+
+    <!-- ============================== 实验台 ============================== -->
+    <section class="view" data-view-panel="lab" id="view-lab" aria-labelledby="lab-title">
+      <div class="hero">
+        <div class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>INTERACTIVE LAB · PCM × SQNR</div>
+        <h1 id="lab-title">把声音拆成比特，<br><span class="accent">再听它如何还原。</span></h1>
+        <p class="lead">
+          基于《PCM 脉冲编码调制与量化信噪比仿真》实训设计的互动实验台。改变幅度、位数与量化方式，
+          实时看到抽样、量化误差与 SQNR 的变化。
+        </p>
+        <div class="hero-tags" aria-label="实训信号条件">
+          <span class="tag">Fs = 8000 Hz</span>
+          <span class="tag">单音 440 Hz</span>
+          <span class="tag">16000 个样点</span>
+          <span class="tag">4–12 bit 均匀量化</span>
+          <span class="tag">A 律 8 bit 压扩</span>
+        </div>
+      </div>
+
+      <div class="lab-layout">
+        <aside class="side-col">
+          <section class="card control-card" aria-labelledby="control-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="control-title">信号与量化参数</h2>
+                <p class="card-sub">拖动滑块，结果实时更新</p>
+              </div>
+              <span class="badge cyan">实时</span>
+            </div>
+
+            <div class="signal-spec" aria-label="实训信号条件">
+              <div>
+                <span>抽样率 Fs</span>
+                <b>8000 Hz</b>
+              </div>
+              <div>
+                <span>单音频率 f0</span>
+                <b>440 Hz</b>
+              </div>
+              <div>
+                <span>样点数 K</span>
+                <b>16000</b>
+              </div>
+            </div>
+
+            <div class="control-section">
+              <div class="control-label-row">
+                <label class="control-label" for="amp-range">输入幅度 A</label>
+                <div class="num-wrap">
+                  <input class="num-input" id="amp-number" type="number" min="0.01" max="1" step="0.01" value="1" inputmode="decimal" aria-label="输入幅度 A，范围 0.01 到 1">
+                  <span class="unit-tag">归一化</span>
+                </div>
+              </div>
+              <input class="range range-cyan" id="amp-range" type="range" min="0.01" max="1" step="0.01" value="1" aria-label="输入幅度 A，范围 0.01 到 1">
+              <div class="range-ends">
+                <span>0.01</span>
+                <span>1.00</span>
+              </div>
+              <div class="chip-row" aria-label="常用幅度">
+                <button class="chip amp-chip is-active" type="button" data-amp="1">1</button>
+                <button class="chip amp-chip" type="button" data-amp="0.5">0.5</button>
+                <button class="chip amp-chip" type="button" data-amp="0.1">0.1</button>
+                <button class="chip amp-chip" type="button" data-amp="0.01">0.01</button>
+              </div>
+              <p class="control-hint">A 是满幅归一化幅度：A = 1 对应量化器的满量程。A 越小，信号越接近小信号。</p>
+            </div>
+
+            <div class="control-section">
+              <div class="control-label-row">
+                <span class="control-label">量化方式</span>
+                <span class="value-readout">切换实验</span>
+              </div>
+              <div class="segmented" role="radiogroup" aria-label="量化方式">
+                <label>
+                  <input type="radio" name="quant-mode" value="uniform" checked>
+                  <span>均匀量化<small>6.02N + 1.76 dB</small></span>
+                </label>
+                <label>
+                  <input type="radio" name="quant-mode" value="alaw">
+                  <span>A 律压扩<small>8 bit · 64 kbps</small></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="control-section" id="bits-section">
+              <div class="control-label-row">
+                <label class="control-label" for="bits-range">量化位数 N</label>
+                <span class="value-readout" id="bits-value">8 bit</span>
+              </div>
+              <input class="range range-amber" id="bits-range" type="range" min="4" max="12" step="1" value="8" aria-label="量化位数 N，范围 4 到 12">
+              <div class="range-ends">
+                <span>4 bit</span>
+                <span>12 bit</span>
+              </div>
+              <div class="chip-row" aria-label="常用位数">
+                <button class="chip bits-chip" type="button" data-bits="4">4 bit</button>
+                <button class="chip bits-chip" type="button" data-bits="6">6 bit</button>
+                <button class="chip bits-chip is-active" type="button" data-bits="8">8 bit</button>
+                <button class="chip bits-chip" type="button" data-bits="10">10 bit</button>
+                <button class="chip bits-chip" type="button" data-bits="12">12 bit</button>
+              </div>
+              <p class="control-hint" id="bits-hint">每增加 1 bit，均匀量化 SQNR 约提高 6 dB。切换到 A 律后位数固定为 8 bit。</p>
+            </div>
+
+            <div class="control-actions">
+              <button class="btn btn-primary btn-block" id="run-lab" type="button">记录本次实验</button>
+              <button class="btn btn-ghost btn-block" id="reset-lab" type="button">恢复标准参数</button>
+            </div>
+            <div class="live-status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="live-status-text">正在准备实验台…</span>
+            </div>
+          </section>
+        </aside>
+
+        <div class="lab-main">
+          <div class="metrics" id="metrics" aria-label="当前实验结果">
+            <div class="metric primary">
+              <span class="metric-label">仿真 SQNR</span>
+              <div class="metric-value"><span id="metric-sqnr">50.23</span><span class="unit">dB</span></div>
+              <div class="metric-note" id="metric-sqnr-note">基于 16000 个样点</div>
+            </div>
+            <div class="metric theory">
+              <span class="metric-label">理论 SQNR</span>
+              <div class="metric-value"><span id="metric-theory">49.92</span><span class="unit" id="metric-theory-unit">dB</span></div>
+              <div class="metric-note" id="metric-theory-note">闭式估计 6.02N + 1.76</div>
+            </div>
+            <div class="metric bits">
+              <span class="metric-label">量化位数</span>
+              <div class="metric-value"><span id="metric-bits">8</span><span class="unit">bit</span></div>
+              <div class="metric-note" id="metric-bits-note">均匀量化</div>
+            </div>
+            <div class="metric rate">
+              <span class="metric-label">编码码率</span>
+              <div class="metric-value"><span id="metric-rate">64</span><span class="unit">kbps</span></div>
+              <div class="metric-note" id="metric-rate-note">R = N × Fs</div>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">时域抽样与重建</h2>
+                <p class="card-sub">前 10 ms · 80 个抽样点的阶梯重建</p>
+              </div>
+              <span class="badge cyan" id="waveform-meta">均匀 · 8 bit</span>
+            </div>
+            <canvas id="chart-waveform" class="chart" role="img" aria-label="原始正弦信号与量化重建信号的时域对比图"></canvas>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" aria-hidden="true"></span>原始连续信号（抽样点连线）</span>
+              <span class="legend-item"><span class="legend-dot" style="background: var(--amber);" aria-hidden="true"></span>量化值（阶梯保持）</span>
+              <span class="legend-item legend-muted">窗口：前 80 点 / 10 ms</span>
+            </div>
+          </div>
+
+          <div class="lab-detail-grid">
+            <section class="card sample-card" aria-labelledby="sample-title">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" id="sample-title">样点明细</h2>
+                  <p class="card-sub">前 8 个抽样点的原值、量化值与误差</p>
+                </div>
+                <span class="badge amber">逐点核对</span>
+              </div>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">k</th>
+                      <th scope="col">t / ms</th>
+                      <th scope="col">x[k]</th>
+                      <th scope="col">q[k]</th>
+                      <th scope="col">e = x − q</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sample-table-body"></tbody>
+                </table>
+              </div>
+              <p class="table-note">x 为归一化原信号，q 为量化 / 重建值，e 为逐点量化误差。误差的分布决定 SQNR。</p>
+            </section>
+
+            <section class="card hist-card" aria-labelledby="hist-title">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" id="hist-title">量化误差分布</h2>
+                  <p class="card-sub">16000 点误差直方图 · 32 个区间</p>
+                </div>
+                <span class="badge violet">误差统计</span>
+              </div>
+              <canvas id="chart-histogram" class="chart" role="img" aria-label="量化误差分布直方图"></canvas>
+              <div class="mini-stats">
+                <div class="mini-stat"><span>信号平均功率</span><b id="hist-signal">0.5000</b></div>
+                <div class="mini-stat"><span>噪声平均功率</span><b id="hist-noise">—</b></div>
+                <div class="mini-stat"><span>最大绝对误差</span><b id="hist-maxerr">—</b></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="insight">
+            <div class="insight-mark" aria-hidden="true">≈</div>
+            <div>
+              <h3>本组结果说明了什么？</h3>
+              <p id="lab-insight" aria-live="polite">正在计算当前参数下的量化结果…</p>
+            </div>
+          </div>
+
+          <section class="card log-card" aria-labelledby="log-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="log-title">实验日志</h2>
+                <p class="card-sub">最多 30 条，保存在本机浏览器</p>
+              </div>
+              <span class="badge cyan" id="log-count">0 条</span>
+            </div>
+            <p class="log-empty" id="log-empty">还没有记录。调好参数后点「记录本次实验」，这里会保留每次的量化方式、位数与 SQNR。</p>
+            <ol class="log-list" id="log-list" hidden></ol>
+            <div class="log-actions">
+              <button class="btn btn-small" id="log-export" type="button" disabled>导出日志 CSV</button>
+              <button class="btn btn-small btn-ghost" id="log-clear" type="button" disabled>清空日志</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== A 律压扩 ============================== -->
+    <section class="view" data-view-panel="companding" id="view-companding" aria-labelledby="companding-title" hidden>
+      <div class="view-hero">
+        <div class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>COMPANDING EXPLORER · A-LAW</div>
+        <h2 id="companding-title">跟着一个样点，<span class="accent">走完 A 律 8 bit 码字。</span></h2>
+        <p>
+          拖动试探值 x，看它怎样被分到 7 个量化段、16 个段内电平，再读成 8 位码字。
+          负值只改变符号位；本页严格采用实训附录的编码表，便于与 C 程序输出逐项对齐。
+        </p>
+      </div>
+
+      <div class="explorer-layout">
+        <section class="card explorer-card" aria-labelledby="explorer-title">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="explorer-title">A 律压缩器 · 单点试探</h2>
+              <p class="card-sub">输入归一化 x，输出 8 bit 码字与重建值 q</p>
+            </div>
+            <span class="badge amber" id="companding-meta">|x| = 0.100</span>
+          </div>
+
+          <div class="control-label-row">
+            <label class="control-label" for="probe-range">试探输入 x</label>
+            <div class="num-wrap">
+              <input class="num-input" id="probe-number" type="number" min="-1" max="1" step="0.001" value="0.1" inputmode="decimal" aria-label="试探输入 x，范围负 1 到正 1">
+              <span class="unit-tag">x</span>
+            </div>
+          </div>
+          <input class="range range-amber" id="probe-range" type="range" min="-1" max="1" step="0.001" value="0.1" aria-label="试探输入 x，范围负 1 到正 1">
+          <div class="range-ends">
+            <span>−1.000</span>
+            <span>−0.500</span>
+            <span>0</span>
+            <span>+0.500</span>
+            <span>+1.000</span>
+          </div>
+
+          <div class="chip-row" aria-label="常用试探值">
+            <button class="chip probe-chip" type="button" data-probe="-1">−1</button>
+            <button class="chip probe-chip" type="button" data-probe="-0.1">−0.1</button>
+            <button class="chip probe-chip" type="button" data-probe="0">0</button>
+            <button class="chip probe-chip" type="button" data-probe="0.001">0.001</button>
+            <button class="chip probe-chip" type="button" data-probe="0.01">0.01</button>
+            <button class="chip probe-chip is-active" type="button" data-probe="0.1">0.1</button>
+            <button class="chip probe-chip" type="button" data-probe="0.5">0.5</button>
+            <button class="chip probe-chip" type="button" data-probe="1">1</button>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-head">
+              <span class="code-label">8 bit 码字</span>
+              <span class="code-hex" id="probe-code">0xB9</span>
+            </div>
+            <div class="bit-row" id="probe-bits" aria-label="8 位码字位域"></div>
+          </div>
+
+          <dl class="facts">
+            <div><dt>x（输入）</dt><dd id="probe-x">0.100000</dd></div>
+            <div><dt>符号位 S</dt><dd id="probe-sign">1（正）</dd></div>
+            <div><dt>段落号</dt><dd id="probe-seg">3</dd></div>
+            <div><dt>本段范围</dt><dd id="probe-seg-range">1/16 ≤ |x| &lt; 1/8</dd></div>
+            <div><dt>段内电平</dt><dd id="probe-level">9 / 15</dd></div>
+            <div><dt>段内步长</dt><dd id="probe-step">1/256</dd></div>
+            <div><dt>重建值 q</dt><dd id="probe-q">0.099609</dd></div>
+            <div><dt>误差 e = x − q</dt><dd id="probe-err">+0.000391</dd></div>
+          </dl>
+          <p class="control-hint" id="probe-note">x = 0.1 落在第 3 段，码字 0xB9 经译码重建为 0.099609。</p>
+        </section>
+
+        <div class="card chart-card companding-chart-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">A 律压缩曲线与量化台阶</h2>
+              <p class="card-sub">横轴 x ∈ [−1, 1]，纵轴压缩输出 y ∈ [−1, 1]；红点为当前试探值</p>
+            </div>
+            <span class="badge violet">分段线性近似</span>
+          </div>
+          <canvas id="chart-companding" class="chart" role="img" aria-label="A 律压缩特性曲线与量化重建台阶"></canvas>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch dashed" style="border-top-color: var(--rose);" aria-hidden="true"></span>阶梯重建（教学示意）</span>
+            <span class="legend-item"><span class="legend-swatch" style="border-top-color: var(--amber);" aria-hidden="true"></span>理想 A 律压缩曲线</span>
+            <span class="legend-item legend-muted">7 段 × 16 电平</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="card segment-card" aria-labelledby="segment-title">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="segment-title">7 段 · 16 电平编码表</h2>
+            <p class="card-sub">与 assets/pcm_sim.c 中的 THR / 步长定义完全一致</p>
+          </div>
+          <span class="badge amber">本实训口径</span>
+        </div>
+        <div class="table-wrap">
+          <table class="table segment-table">
+            <thead>
+              <tr>
+                <th scope="col">段号</th>
+                <th scope="col">段码（3 bit）</th>
+                <th scope="col">输入区间 |x|</th>
+                <th scope="col">段内步长</th>
+                <th scope="col">电平数</th>
+              </tr>
+            </thead>
+            <tbody id="segments-table-body"></tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          段号 0–6 的段码为 000–110；段号 7（111）在本实训编码表中保留未用。因此这是与实训程序对齐的
+          A 律近似实现，而不是完整的 ITU-T G.711 A 律编译器。
+        </p>
+      </section>
+
+      <div class="three-col">
+        <div class="card mini-card">
+          <span class="mini-kicker">WHY / 为什么</span>
+          <h4>小信号需要更细的台阶</h4>
+          <p>均匀量化对所有幅度一视同仁，小信号只占很少的量化台阶。A 律用分段线性近似对数压缩，让小信号落在更细的台阶上。</p>
+        </div>
+        <div class="card mini-card">
+          <span class="mini-kicker">COST / 代价</span>
+          <h4>满幅大信号让出一点精度</h4>
+          <p>A = 1、8 bit 时，A 律压扩的仿真 SQNR 约为 38.57 dB，低于均匀量化的 50.23 dB；这是用大信号性能换取小信号性能。</p>
+        </div>
+        <div class="card mini-card">
+          <span class="mini-kicker">GAIN / 收益</span>
+          <h4>小信号下反超约 8.82 dB</h4>
+          <p>A = 0.1、8 bit 时，A 律仿真 SQNR 约为 38.59 dB，均匀量化约为 29.77 dB；压扩让微弱语音更不容易被量化噪声淹没。</p>
+        </div>
+      </div>
+
+      <p class="fine-print">
+        <b>口径说明：</b>本页与 C 源码采用 7 个量化段（段号 0–6，段码 000–110）、每段 16 个电平，
+        段界 THR = {0, 1/64, 2/64, 4/64, 8/64, 16/64, 32/64, 1}，重建时取段内电平中点。
+        段号 7（段码 111）保留未用。所有探测值、编码表、参考输出与结论均按该表计算。
+      </p>
+    </section>
+
+    <!-- ============================== 规律对比 ============================== -->
+    <section class="view" data-view-panel="compare" id="view-compare" aria-labelledby="compare-title" hidden>
+      <div class="view-hero">
+        <div class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>PATTERN COMPARISON · SWEEP</div>
+        <h2 id="compare-title">先看规律，<span class="accent">再对答案。</span></h2>
+        <p>
+          左图扫描幅度，观察小信号下 A 律与均匀量化的差距；右图扫描位数，验证均匀量化
+          “每增加 1 bit，SQNR 约提高 6 dB” 的规律。下面同时给出与实训参考结果逐项核对的表。
+        </p>
+      </div>
+
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="stat-kicker">小信号增益 · A = 0.1</div>
+          <div class="big">+8.82<small>dB</small></div>
+          <p>8 bit A 律约 38.59 dB，对比均匀量化的 29.77 dB：微弱信号获得约 8.82 dB 的改善。</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-kicker">满幅代价 · A = 1</div>
+          <div class="big">−11.66<small>dB</small></div>
+          <p>8 bit 均匀量化 50.23 dB，A 律 38.57 dB：压扩用大信号性能换取小信号性能。</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-kicker">理论斜率 · 均匀量化</div>
+          <div class="big">+6.02<small>dB/bit</small></div>
+          <p>满幅正弦输入下，N 每增加 1 bit，理想 SQNR 约提升 6.02 dB；提高约 4 倍量化电平。</p>
+        </div>
+      </div>
+
+      <div class="compare-charts">
+        <div class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">幅度扫描：小信号下谁更强？</h2>
+              <p class="card-sub">固定 8 bit，扫描归一化幅度 A（对数横轴）</p>
+            </div>
+            <span class="badge amber">8 bit</span>
+          </div>
+          <canvas id="chart-sweep" class="chart" role="img" aria-label="不同输入幅度下均匀量化与 A 律的 SQNR 对比曲线"></canvas>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch" style="border-top-color: var(--amber);" aria-hidden="true"></span>均匀量化 8 bit</span>
+            <span class="legend-item"><span class="legend-swatch" style="border-top-color: var(--cyan);" aria-hidden="true"></span>A 律 8 bit</span>
+            <span class="legend-item legend-muted">虚线标记 A = 0.1</span>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">位数扫描：每 bit 换多少 dB？</h2>
+              <p class="card-sub">满幅 A = 1，4–12 bit 均匀量化，对照理论直线</p>
+            </div>
+            <span class="badge cyan">A = 1</span>
+          </div>
+          <canvas id="chart-bits" class="chart" role="img" aria-label="均匀量化 SQNR 随量化位数变化的理论与仿真曲线"></canvas>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch dashed" style="border-top-color: var(--muted);" aria-hidden="true"></span>理论 6.02N + 1.76</span>
+            <span class="legend-item"><span class="legend-swatch" style="border-top-color: var(--amber);" aria-hidden="true"></span>仿真 SQNR</span>
+            <span class="legend-item legend-muted">每 bit 约 +6.02 dB</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="card reference-card" aria-labelledby="reference-title">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="reference-title">参考结果表</h2>
+            <p class="card-sub">与实训 C 程序输出（pcm_results.csv）的 8 个参考场景逐项对照</p>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-small" id="copy-csv" type="button">复制参考 CSV</button>
+            <button class="btn btn-small btn-ghost" id="download-csv" type="button">下载参考 CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="参考结果表，可横向滚动">
+          <table class="table reference-table">
+            <thead>
+              <tr>
+                <th scope="col">分组</th>
+                <th scope="col">幅度 A</th>
+                <th scope="col">位数 N</th>
+                <th scope="col">理论 SQNR / dB</th>
+                <th scope="col">仿真 SQNR / dB</th>
+                <th scope="col">码率 / kbps</th>
+              </tr>
+            </thead>
+            <tbody id="reference-table-body"></tbody>
+          </table>
+        </div>
+        <p class="table-note">参考值保留两位小数；“—” 表示原实训对照表未给出该项理论值：A 律没有对应的 6.02N + 1.76 闭式，而小信号均匀量化的理论值需要在满幅式上叠加 20lgA。</p>
+      </section>
+
+      <div class="compare-bottom">
+        <section class="card validation-card" aria-labelledby="validation-title">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="validation-title">自动一致性校验</h2>
+              <p class="card-sub">在浏览器里重新计算并核对理论、参考结果与关键规律</p>
+            </div>
+            <span class="badge lime" id="validation-summary">校验中…</span>
+          </div>
+          <ul class="check-list" id="validation-list"></ul>
+        </section>
+
+        <section class="card reading-card" aria-labelledby="reading-title">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="reading-title">怎么读这两张曲线？</h2>
+              <p class="card-sub">从曲线回到实训结论</p>
+            </div>
+            <span class="badge violet">读数提示</span>
+          </div>
+          <p>先找交点，再分高低。</p>
+          <ul class="bullet-list">
+            <li><b>小信号区域：</b>幅度下降时，均匀量化的可用台阶变少，SQNR 随输入功率一起下降；A 律的曲线更平，因此在小幅度处反超。</li>
+            <li><b>幅度交点：</b>两条曲线在某个中间幅度附近相交；交点左边 A 律更好，右边均匀量化更好。这就是“用大信号性能换小信号性能”。</li>
+            <li><b>位数直线：</b>均匀量化的理论 SQNR 与 N 成正比，斜率 6.02 dB/bit；仿真散点几乎落在直线上，满幅时偏差小于 1 dB。</li>
+            <li><b>不能只看一个点：</b>8 bit A 律在满幅时只有 38.57 dB，看似输很多；但在 A = 0.1 时却高 8.82 dB。评价压扩必须同时说明输入幅度。</li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================== 实训自测 ============================== -->
+    <section class="view" data-view-panel="quiz" id="view-quiz" aria-labelledby="quiz-title" hidden>
+      <div class="view-hero">
+        <div class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>SELF-CHECK · 8 QUESTIONS</div>
+        <h2 id="quiz-title">把概念，<span class="accent">过一遍。</span></h2>
+        <p>
+          8 道单项选择题，覆盖抽样定理、码率、均匀量化、A 律压扩与实训结果。
+          全部作答后提交，即时看到得分与逐题解析；可以反复重新练习。
+        </p>
+      </div>
+
+      <section class="card quiz-summary" aria-labelledby="quiz-summary-title">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="quiz-summary-title">自测概览</h2>
+            <p class="card-sub">选题即自动保存到本页进度（不提交）</p>
+          </div>
+          <span class="badge cyan">8 道单选</span>
+        </div>
+        <div class="quiz-score-wrap">
+          <div>
+            <div class="score-label">当前得分</div>
+            <div class="score-big"><span id="quiz-score">—</span><span class="score-total">/ 8 题</span></div>
+          </div>
+          <div class="quiz-progress-wrap">
+            <div class="progress-labels">
+              <span id="quiz-answered">已作答 0 / 8</span>
+              <span id="quiz-accuracy">正确率 —</span>
+            </div>
+            <div class="progress-track" id="quiz-progress" role="progressbar" aria-label="作答进度" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
+              <span id="quiz-progress-fill"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="quiz-list" class="quiz-list"></div>
+
+      <div class="quiz-feedback" id="quiz-feedback" role="status" aria-live="polite" hidden></div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-primary" id="quiz-submit" type="button" disabled>提交并查看解析</button>
+        <button class="btn btn-ghost" id="quiz-reset" type="button">重新练习</button>
+        <p class="control-hint" id="quiz-hint" style="flex-basis:100%;margin:2px 0 0;">选择每道题的选项，全部作答后提交。</p>
+      </div>
+    </section>
+
+    <!-- ============================== 实训指南 ============================== -->
+    <section class="view" data-view-panel="guide" id="view-guide" aria-labelledby="guide-title" hidden>
+      <div class="view-hero">
+        <div class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>LAB GUIDE · PRINCIPLE → PRACTICE</div>
+        <h2 id="guide-title">带着问题做实验，<span class="accent">带着结论写报告。</span></h2>
+        <p>
+          这一页把实训报告里的原理、流程、步骤、参考结果与 A 律口径整理成可查阅的“实验手册”。
+          侧栏的快捷入口可以直接跳到实验台或自测。
+        </p>
+      </div>
+
+      <div class="guide-layout">
+        <div class="guide-main">
+          <section class="card guide-card" id="guide-principle" aria-labelledby="guide-principle-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="guide-principle-title">01 / 原理：抽样、量化、编码</h2>
+                <p class="card-sub">PCM 的三步，以及 SQNR 在量什么</p>
+              </div>
+              <span class="badge cyan">原理</span>
+            </div>
+            <div class="prose">
+              <p>
+                PCM（Pulse Code Modulation，脉冲编码调制）把连续时间、连续幅度的模拟信号变成二进制码流。
+                实训使用一个单频正弦
+                <span class="inline-code">x(t) = A sin(2π · 440 t)</span>，以
+                <span class="inline-code">Fs = 8000 Hz</span> 抽样，产生
+                <span class="inline-code">K = 16000</span> 个样点（共 2 s）。
+                440 Hz 远低于 4000 Hz 的奈奎斯特频率，因此抽样能保留该单音的信息。
+              </p>
+              <p>
+                抽样之后，每个样点仍然是连续幅度，需要用量化器映射到有限个重建电平。
+                <b>均匀量化</b>在 [−1, 1] 上等间距划分台阶；<b>A 律压扩</b>先用分段线性曲线压缩幅度，
+                再对压缩后的值做均匀量化，因此小信号对应更细的台阶。
+                量化会带来不可逆的误差，SQNR 就是衡量“信号功率比量化噪声功率高多少”的指标。
+              </p>
+            </div>
+            <div class="formula-grid">
+              <div class="formula">
+                <span class="formula-label">离散输入</span>
+                <span class="formula-math">x[k] = A · sin(2π f0 k / Fs)</span>
+                <p>本实训 f0 = 440 Hz，Fs = 8000 Hz，k = 0…15999。</p>
+              </div>
+              <div class="formula">
+                <span class="formula-label">编码码率</span>
+                <span class="formula-math">R = N × Fs</span>
+                <p>N=8、Fs=8000 Hz 时 R = 64 kbps；N=4/6/10/12 时分别为 32/48/80/96 kbps。</p>
+              </div>
+              <div class="formula">
+                <span class="formula-label">SQNR 定义</span>
+                <span class="formula-math">SQNR = 10 log10(Px / Pn)</span>
+                <p>Px 是原信号平均功率，Pn 是量化误差 e[k] = q[k] − x[k] 的平均功率。</p>
+              </div>
+              <div class="formula">
+                <span class="formula-label">满幅正弦 · 均匀量化</span>
+                <span class="formula-math">SQNR ≈ 6.02N + 1.76 dB</span>
+                <p>只在满幅、正弦、均匀量化下近似成立；小信号时要另算输入回退（back-off）。</p>
+              </div>
+            </div>
+            <p class="table-note">
+              注意：A 律压扩不满足 6.02N + 1.76 dB 的闭式估计。它的 SQNR 依赖输入幅度和具体编码表，
+              必须通过仿真或查表计算。
+            </p>
+          </section>
+
+          <section class="card guide-card" id="guide-flow" aria-labelledby="guide-flow-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="guide-flow-title">02 / 信号流：从 x[k] 到 q[k]</h2>
+                <p class="card-sub">两种量化方式共用抽样、信道与统计环节</p>
+              </div>
+              <span class="badge amber">流程</span>
+            </div>
+            <p class="table-note" style="margin-top:0;">均匀量化链路</p>
+            <div class="pcm-flow" aria-label="均匀量化信号流">
+              <div class="flow-step"><span class="flow-idx">01</span><b>正弦抽样</b><small>x[k], k=0…15999</small></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-step"><span class="flow-idx">02</span><b>均匀量化</b><small>Δ = 2 / 2^N</small></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-step"><span class="flow-idx">03</span><b>编码 N bit</b><small>R = N · Fs</small></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-step"><span class="flow-idx">04</span><b>译码重建</b><small>最近量化电平</small></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-step"><span class="flow-idx">05</span><b>误差统计</b><small>Px、Pn、SQNR</small></div>
+            </div>
+
+            <p class="table-note" style="margin-top:14px;">A 律 8 bit 压扩链路</p>
+            <div class="pcm-flow" aria-label="A 律压扩信号流">
+              <div class="flow-step"><span class="flow-idx">01</span><b>正弦抽样</b><small>x[k], k=0…15999</small></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-step"><span class="flow-idx">02</span><b>A 律压缩</b><small>7 段 × 16 电平</small></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-step"><span class="flow-idx">03</span><b>8 bit 码字</b><small>S | 段码 | 电平</small></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-step"><span class="flow-idx">04</span><b>译码 / 扩张</b><small>段内中点重建</small></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-step"><span class="flow-idx">05</span><b>误差统计</b><small>与均匀量化同口径</small></div>
+            </div>
+
+            <div class="prose" style="margin-top:14px;">
+              <p>
+                在网页里，抽样、加噪与误差统计都在浏览器本地实时完成。为了便于对照，
+                网页沿用实训程序的四舍五入（远离零）与限幅做法；A 律码字的位布局为
+                <span class="inline-code">bit7 符号（1=正）| bit6..4 段号 | bit3..0 电平</span>。
+              </p>
+            </div>
+          </section>
+
+          <section class="card guide-card" id="guide-steps" aria-labelledby="guide-steps-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="guide-steps-title">03 / 操作步骤：建议按这个顺序做</h2>
+                <p class="card-sub">从标准条件出发，再做两个关键对照</p>
+              </div>
+              <span class="badge violet">步骤</span>
+            </div>
+            <ol class="guide-steps">
+              <li>
+                <b>固定标准条件。</b>打开
+                <a class="inline-link" href="#lab" data-view="lab">实验台</a>，
+                确认 Fs = 8000 Hz、f0 = 440 Hz、K = 16000，恢复 A = 1、N = 8 bit、均匀量化。
+                此时应得到 64 kbps 与约 50.23 dB 的仿真 SQNR。
+              </li>
+              <li>
+                <b>扫一遍位数。</b>依次点 4、6、8、10、12 bit 的快捷按钮，
+                记录每个 SQNR 并比较每增加 1 bit 的增量；再到
+                <a class="inline-link" href="#compare" data-view="compare">规律对比</a>
+                查看 6.02 dB/bit 的理论直线。
+              </li>
+              <li>
+                <b>把幅度降下来。</b>把 A 从 1 依次降到 0.5、0.1，观察均匀量化的 SQNR 怎样随输入回退而下降。
+                这解释了为什么语音通信需要压扩。
+              </li>
+              <li>
+                <b>切到 A 律，重复两个幅度。</b>在 A = 1 与 A = 0.1 下分别记录 A 律 8 bit 的 SQNR，
+                并与同幅度的均匀量化 8 bit 比较；说明“满幅有代价、小信号有增益”。
+              </li>
+              <li>
+                <b>用单点试探验证编码。</b>到
+                <a class="inline-link" href="#companding" data-view="companding">A 律压扩</a>
+                输入 x = 0.1、−0.1、0、1，手算段落号、段内电平与码字，再与页面显示核对；
+                注意 0.1 应落在第 3 段，码字为 0xB9。
+              </li>
+              <li>
+                <b>记录并自测。</b>在实验台点击「记录本次实验」保留关键参数；最后到
+                <a class="inline-link" href="#quiz" data-view="quiz">实训自测</a>
+                完成 8 道题，错题回到对应页面复查。
+              </li>
+            </ol>
+          </section>
+
+          <section class="card guide-card" id="guide-results" aria-labelledby="guide-results-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="guide-results-title">04 / 参考结果与结论</h2>
+                <p class="card-sub">本实训程序在标准条件下的输出（保留两位小数）</p>
+              </div>
+              <span class="badge lime">参考值</span>
+            </div>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="实训参考结果">
+              <table class="table reference-table">
+                <thead>
+                  <tr>
+                    <th scope="col">场景</th>
+                    <th scope="col">幅度 A</th>
+                    <th scope="col">N</th>
+                    <th scope="col">理论 SQNR / dB</th>
+                    <th scope="col">仿真 SQNR / dB</th>
+                    <th scope="col">码率 / kbps</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>均匀量化（满幅）</td><td>1.00</td><td>4</td><td>25.84</td><td>25.21</td><td>32</td></tr>
+                  <tr><td>均匀量化（满幅）</td><td>1.00</td><td>6</td><td>37.88</td><td>38.30</td><td>48</td></tr>
+                  <tr><td>均匀量化（满幅）</td><td>1.00</td><td>8</td><td>49.92</td><td>50.23</td><td>64</td></tr>
+                  <tr><td>均匀量化（满幅）</td><td>1.00</td><td>10</td><td>61.96</td><td>62.21</td><td>80</td></tr>
+                  <tr><td>均匀量化（满幅）</td><td>1.00</td><td>12</td><td>74.00</td><td>74.79</td><td>96</td></tr>
+                  <tr><td>A 律压扩（满幅）</td><td>1.00</td><td>8</td><td>—</td><td>38.57</td><td>64</td></tr>
+                  <tr><td>均匀量化（小信号）</td><td>0.10</td><td>8</td><td>—</td><td>29.77</td><td>64</td></tr>
+                  <tr><td>A 律压扩（小信号）</td><td>0.10</td><td>8</td><td>—</td><td>38.59</td><td>64</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="prose" style="margin-top:12px;">
+              <p>
+                <b>结论一：</b>满幅正弦输入下，均匀量化每增加 1 bit，SQNR 约增加 6 dB；
+                4、6、8、10、12 bit 的仿真值依次为 25.21、38.30、50.23、62.21、74.79 dB，
+                与 6.02N + 1.76 dB 的偏差都小于 1 dB。
+              </p>
+              <p>
+                <b>结论二：</b>A 律压扩以牺牲大信号量化精度为代价，明显改善小信号 SQNR。
+                A = 1 时，8 bit A 律为 38.57 dB，低于 8 bit 均匀量化的 50.23 dB；
+                A = 0.1 时，8 bit A 律为 38.59 dB，比均匀量化的 29.77 dB 高约 8.82 dB。
+                因此，评价 A 律不能只看满幅一个点。
+              </p>
+            </div>
+          </section>
+
+          <section class="card guide-card" id="guide-code" aria-labelledby="guide-code-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="guide-code-title">05 / 实训 C 源码</h2>
+                <p class="card-sub">与原始实训附件一致的 pcm_sim.c，可直接复制或下载</p>
+              </div>
+              <span class="badge cyan">C 源码</span>
+            </div>
+            <div class="code-toolbar">
+              <span class="code-meta" id="c-line-count">源码加载中…</span>
+              <div class="card-actions">
+                <button class="btn btn-small" id="copy-c-code" type="button">复制源码</button>
+                <button class="btn btn-small btn-ghost" id="download-c-code" type="button">下载 pcm_sim.c</button>
+              </div>
+            </div>
+            <pre class="code-block" tabindex="0" aria-label="pcm_sim.c 实训源码"><code id="c-code">/* =====================================================================
+ *  pcm_sim.c  —  PCM 脉冲编码调制与量化信噪比仿真（纯 C，无硬件）
+ *
+ *  信源编码主线：正弦信号抽样 -&gt; 均匀量化 / A 律 13 折线压扩 -&gt; 译码重建
+ *               -&gt; 统计量化信噪比 SQNR，比较编码位数与压扩方式的影响。
+ *
+ *  结果呈现：
+ *    1) 控制台打印均匀量化 SQNR 对照表与字符条形图；
+ *    2) 控制台打印满幅 A 律压扩与小信号对比；
+ *    3) 同时把全部结果写入 pcm_results.csv，可用 Excel 绘制
+ *       “位数—SQNR 曲线”和“均匀 vs 压扩”对比柱状图。
+ *
+ *  编译：gcc -O2 -Wall -o pcm_sim pcm_sim.c -lm
+ *  运行：./pcm_sim（无参数）
+ *  说明：所有信号参数集中在文件头宏定义区；量化噪声由量化模型直接计算，
+ *        结果可复现。
+ * ===================================================================== */
+#define _USE_MATH_DEFINES
+#include &lt;stdio.h&gt;
+#include &lt;math.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;string.h&gt;
+#ifdef _MSC_VER
+#include &lt;direct.h&gt;
+#define PCM_GETCWD(buf, sz) _getcwd(buf, sz)
+#else
+#include &lt;unistd.h&gt;
+#define PCM_GETCWD(buf, sz) getcwd(buf, sz)
+#endif
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
+#define FS        8000.0    /* 抽样率 Hz（电话语音标准 8 kHz） */
+#define N_SIG     16000     /* 仿真样点数（约 2 s 信号） */
+#define F0        440.0     /* 单音信号频率 Hz */
+#define AMP_FULL  1.0       /* 满幅正弦幅度 */
+#define AMP_SMALL 0.1       /* 小信号幅度 */
+#define CSV_NAME  "pcm_results.csv"   /* 结果导出文件 */
+
+/* A 律 13 折线分段门限（归一化到 [-1,1]） */
+static const double THR[8] = {
+    0.0, 1.0 / 64, 2.0 / 64, 4.0 / 64,
+    8.0 / 64, 16.0 / 64, 32.0 / 64, 1.0
+};
+
+/* 生成单音正弦 */
+static void gen_sine(double *x, int n, double amp)
+{
+    int k;
+    for (k = 0; k &lt; n; k++)
+        x[k] = amp * sin(2.0 * M_PI * F0 * k / FS);
+}
+
+/* 可移植四舍五入：用 C89 的 floor/ceil 实现，避开 MSVC 老版本未声明的 C99 round() */
+static double util_round(double v)
+{
+    if (v &gt;= 0.0) return floor(v + 0.5);
+    return ceil(v - 0.5);
+}
+
+/* 均匀量化：步长 step，输出归到最近量化电平 */
+static double uniform_quant(double v, double step)
+{
+    double q = util_round(v / step) * step;
+    if (q &gt;  1.0 - step / 2.0) q =  1.0 - step / 2.0;
+    if (q &lt; -1.0 + step / 2.0) q = -1.0 + step / 2.0;
+    return q;
+}
+
+/* 计算信噪比 SQNR = 信号功率 / 量化噪声功率（dB） */
+static double sqnr(const double *x, const double *q, int n)
+{
+    double sp = 0.0, ep = 0.0;
+    int k;
+    for (k = 0; k &lt; n; k++) {
+        sp += x[k] * x[k];
+        ep += (x[k] - q[k]) * (x[k] - q[k]);
+    }
+    return 10.0 * log10((sp / n) / (ep / n));
+}
+
+/* A 律压扩：编码为 8 比特（1 符号 + 3 段落 + 4 电平） */
+static int alaw_compress(double v)
+{
+    int sign = v &gt;= 0.0 ? 1 : 0;
+    double mag = fabs(v);
+    int seg = 0, s, level;
+    double lo, hi, step;
+    if (mag &gt; 1.0) mag = 1.0;
+    for (s = 0; s &lt; 7; s++)
+        if (mag &gt;= THR[s]) seg = s;
+    lo = THR[seg]; hi = THR[seg + 1]; step = (hi - lo) / 16.0;
+    level = (int)((mag - lo) / step);
+    if (level &lt; 0) level = 0;
+    if (level &gt; 15) level = 15;
+    return (sign &lt;&lt; 7) | (seg &lt;&lt; 4) | level;
+}
+
+/* A 律译码：由编码字节恢复重建电平（取段内量化电平中点） */
+static double alaw_expand(int byte)
+{
+    int sign = (byte &gt;&gt; 7) &amp; 1;
+    int seg  = (byte &gt;&gt; 4) &amp; 7;
+    int level = byte &amp; 15;
+    double lo = THR[seg], hi = THR[seg + 1];
+    double step = (hi - lo) / 16.0;
+    double mag = lo + (level + 0.5) * step;
+    return sign ? mag : -mag;
+}
+
+/* 控制台字符条形图：每 5 dB 绘制一个 '#' */
+static void print_bar(double db)
+{
+    int n = (int)(db / 5.0);
+    int i;
+    printf("  |");
+    for (i = 0; i &lt; n; i++) printf("#");
+    printf(" %.1f dB\n", db);
+}
+
+int main(void)
+{
+    static double x[N_SIG], q[N_SIG];
+    FILE *csv;
+    char cwd[1024];
+    int bits, k;
+
+    printf("==== PCM 脉冲编码调制与量化信噪比仿真 ====\n");
+    printf("抽样率 %.0f Hz，单音 %.0f Hz，样点数 %d\n\n", FS, F0, N_SIG);
+
+    csv = fopen(CSV_NAME, "w");
+    if (csv == NULL) {
+        printf("警告：无法创建 %s（%s），结果仅在控制台输出。\n",
+               CSV_NAME, strerror(errno));
+    } else {
+        if (PCM_GETCWD(cwd, sizeof(cwd)) != NULL)
+            printf("CSV 输出目录：%s，文件名：%s\n", cwd, CSV_NAME);
+        fprintf(csv, "group,bits,sqnr_theory_dB,sqnr_sim_dB,rate_kbps\n");
+    }
+
+    /* 1. 满幅正弦：均匀量化，不同编码位数 */
+    gen_sine(x, N_SIG, AMP_FULL);
+    printf("表 1  均匀量化 SQNR（满幅正弦）\n");
+    printf("%-6s %-14s %-14s %-12s\n", "位数N", "理论SQNR(dB)", "仿真SQNR(dB)", "码率(kbps)");
+    for (bits = 4; bits &lt;= 12; bits += 2) {
+        double step = 2.0 / ((double)(1 &lt;&lt; bits));
+        double theory = 6.02 * bits + 1.76;
+        double sim;
+        double rate = bits * FS / 1000.0;
+        for (k = 0; k &lt; N_SIG; k++)
+            q[k] = uniform_quant(x[k], step);
+        sim = sqnr(x, q, N_SIG);
+        printf("%-6d %-14.2f %-14.2f %-12.0f\n", bits, theory, sim, rate);
+        print_bar(sim);
+        if (csv != NULL)
+            fprintf(csv, "uniform,%d,%.2f,%.2f,%.0f\n", bits, theory, sim, rate);
+    }
+
+    /* 2. A 律 8 比特压扩：满幅信号 */
+    {
+        double ep = 0.0, sp = 0.0, s;
+        for (k = 0; k &lt; N_SIG; k++) {
+            int code = alaw_compress(x[k]);
+            double xr = alaw_expand(code);
+            q[k] = xr;
+            sp += x[k] * x[k];
+            ep += (x[k] - xr) * (x[k] - xr);
+        }
+        s = 10.0 * log10((sp / N_SIG) / (ep / N_SIG));
+        printf("\nA 律 8 比特压扩（满幅）：仿真 SQNR = %.2f dB，码率 %.0f kbps\n",
+               s, 8.0 * FS / 1000.0);
+        if (csv != NULL)
+            fprintf(csv, "alaw_full,8,,%.2f,%.0f\n", s, 8.0 * FS / 1000.0);
+    }
+
+    /* 3. 小信号对比：均匀 8 比特 vs A 律 8 比特 */
+    gen_sine(x, N_SIG, AMP_SMALL);
+    {
+        double step = 2.0 / 256.0, sp = 0.0, ep_u = 0.0, ep_a = 0.0;
+        double sq_u, sq_a;
+        for (k = 0; k &lt; N_SIG; k++) {
+            double qu = uniform_quant(x[k], step);
+            double qa = alaw_expand(alaw_compress(x[k]));
+            sp += x[k] * x[k];
+            ep_u += (x[k] - qu) * (x[k] - qu);
+            ep_a += (x[k] - qa) * (x[k] - qa);
+        }
+        sq_u = 10.0 * log10((sp / N_SIG) / (ep_u / N_SIG));
+        sq_a = 10.0 * log10((sp / N_SIG) / (ep_a / N_SIG));
+        printf("\n小信号(幅度 %.1f)对比：均匀 8 bit %.2f dB，A 律 8 bit %.2f dB\n",
+               AMP_SMALL, sq_u, sq_a);
+        printf("结论：压扩以牺牲满幅动态为代价，明显改善小信号的量化信噪比。\n");
+        if (csv != NULL) {
+            fprintf(csv, "uniform8_small,8,,%.2f,64\n", sq_u);
+            fprintf(csv, "alaw8_small,8,,%.2f,64\n", sq_a);
+        }
+    }
+
+    if (csv != NULL) {
+        fclose(csv);
+        printf("\n结果已写入 %s，可用 Excel 打开绘制 SQNR 曲线与对比柱状图。\n", CSV_NAME);
+    }
+
+    return 0;
+}</code></pre>
+            <p class="table-note">
+              网页仿真与这张 C 源码在量化规则、A 律阈值、重建方法与参考结果上保持一致。
+              C 程序运行后会写出 pcm_results.csv，可在 Excel 中绘制 SQNR 曲线与对比柱状图。
+            </p>
+          </section>
+
+          <section class="card guide-card" id="guide-faq" aria-labelledby="guide-faq-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="guide-faq-title">06 / 常见问题</h2>
+                <p class="card-sub">做实验和写报告时最容易混淆的几点</p>
+              </div>
+              <span class="badge amber">答疑</span>
+            </div>
+            <div class="faq-list">
+              <details class="faq" open>
+                <summary>为什么 A 律只有 7 段，而不是 G.711 里的 8 段？</summary>
+                <div class="faq-body">
+                  <p>
+                    本页复现的是实训附录 C 程序的 A 律近似实现：正半轴有 7 个量化段（段号 0–6），
+                    段码用 3 bit 的 000–110，段号 7（111）保留未用；每段再分 16 个电平。
+                    这与完整的 ITU-T G.711 A 律编译码器不同。为了让网页、曲线与实训参考结果逐项对上，
+                    本网站统一采用 7 段口径，并在编码表下方明确标注。
+                  </p>
+                </div>
+              </details>
+              <details class="faq">
+                <summary>为什么满幅正弦的理论 SQNR 是 6.02N + 1.76 dB？</summary>
+                <div class="faq-body">
+                  <p>
+                    满幅正弦的平均功率是 A²/2 = 1/2；均匀量化步长 Δ = 2/2^N，均匀分布量化误差的方差为 Δ²/12。
+                    两者相除再取 10log10，得到 10log10(1.5 × 2^2N) ≈ 6.02N + 1.76 dB。
+                    A 律会先改变量化台阶的分布，所以不能套用这个闭式。
+                  </p>
+                </div>
+              </details>
+              <details class="faq">
+                <summary>仿真值为什么和 6.02N + 1.76 有零点几 dB 的偏差？</summary>
+                <div class="faq-body">
+                  <p>
+                    闭式估计假设量化误差在 [−Δ/2, Δ/2] 上均匀分布，且输入恰好满幅、量化器不过载。
+                    有限长度、离散的 16000 个样点、正弦抽样相位、四舍五入与边界限幅都会带来小偏差；
+                    4 bit 时台阶较粗，偏差通常更明显。偏差小于 1 dB 属于正常范围。
+                  </p>
+                </div>
+              </details>
+              <details class="faq">
+                <summary>为什么幅度从 1 降到 0.1，均匀量化的 SQNR 会掉这么多？</summary>
+                <div class="faq-body">
+                  <p>
+                    均匀量化的绝对台阶 Δ 不变，而输入功率按 A² 下降 20 dB。
+                    信噪比随输入回退近似一起下降，因此 A = 0.1 时 8 bit 均匀量化只剩约 29.77 dB。
+                    A 律对小信号使用更细的台阶，所以它的 SQNR 曲线更平坦。
+                  </p>
+                </div>
+              </details>
+              <details class="faq">
+                <summary>网页里的码字和波形能直接写进实训报告吗？</summary>
+                <div class="faq-body">
+                  <p>
+                    可以用于理解与自检，但报告中的最终数值仍应以原始实训程序输出（pcm_results.csv）为准。
+                    例如 A = 0.1 的 A 律码字，在本页口径下为 0xB9，重建值为 0.099609。
+                    如果报告中采用其他 A 律定义，请先统一编码表口径再比较。
+                  </p>
+                </div>
+              </details>
+              <details class="faq">
+                <summary>数据会发送到服务器吗？实验日志存在哪里？</summary>
+                <div class="faq-body">
+                  <p>
+                    不会。全部信号生成、量化、A 律编码、SQNR 统计与图表绘制都在当前浏览器本地完成。
+                    实验日志保存在本机浏览器的 localStorage 中，最多 30 条，可以随时清空或导出 CSV。
+                    换浏览器、清除站点数据或使用隐私窗口时，已有日志不会保留。
+                  </p>
+                </div>
+              </details>
+            </div>
+          </section>
+        </div>
+
+        <aside class="guide-aside">
+          <section class="card" aria-labelledby="toc-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="toc-title">本页导航</h2>
+                <p class="card-sub">跳到对应章节</p>
+              </div>
+              <span class="badge cyan">ON THIS PAGE</span>
+            </div>
+            <nav class="guide-toc" aria-label="指南目录">
+              <a href="#guide-principle">01 · 原理：抽样、量化、编码</a>
+              <a href="#guide-flow">02 · 信号流：从 x[k] 到 q[k]</a>
+              <a href="#guide-steps">03 · 操作步骤</a>
+              <a href="#guide-results">04 · 参考结果与结论</a>
+              <a href="#guide-code">05 · 实训 C 源码</a>
+              <a href="#guide-faq">06 · 常见问题</a>
+            </nav>
+          </section>
+
+          <section class="card" aria-labelledby="spec-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="spec-title">信号规格</h2>
+                <p class="card-sub">贯穿全站的固定条件</p>
+              </div>
+              <span class="badge amber">SPEC</span>
+            </div>
+            <dl class="guide-spec">
+              <div><dt>抽样率 Fs</dt><dd>8000 Hz</dd></div>
+              <div><dt>单音频率 f0</dt><dd>440 Hz</dd></div>
+              <div><dt>样点数 K</dt><dd>16000</dd></div>
+              <div><dt>观测时长</dt><dd>2.0 s</dd></div>
+              <div><dt>均匀量化</dt><dd>4 / 6 / 8 / 10 / 12 bit</dd></div>
+              <div><dt>A 律压扩</dt><dd>8 bit · 7 段 × 16 电平</dd></div>
+              <div><dt>理论公式</dt><dd>6.02N + 1.76 dB</dd></div>
+            </dl>
+          </section>
+
+          <section class="card" aria-labelledby="next-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="next-title">下一步</h2>
+                <p class="card-sub">建议的学习路径</p>
+              </div>
+              <span class="badge violet">PATH</span>
+            </div>
+            <p class="table-note" style="margin-top:0;">
+              先读原理与信号流，再去实验台调参数、记录实验，最后完成自测。
+            </p>
+            <a class="btn btn-primary btn-block" href="#lab" data-view="lab">打开实验台</a>
+            <a class="btn btn-ghost btn-block" href="#compare" data-view="compare">查看规律对比</a>
+            <a class="btn btn-ghost btn-block" href="#quiz" data-view="quiz">开始实训自测</a>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div>
+        <b>PCM LAB</b> · 脉冲编码调制与量化信噪比互动实训
+      </div>
+      <div class="footer-meta">
+        <span>本地实时计算</span>
+        <span>无外部依赖 · 可离线打开</span>
+        <span>© <span id="year">2026</span> PCM LAB</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/charts.js?v=4"></script>
+  <script src="assets/js/pcm.js?v=4"></script>
+  <script src="assets/js/app.js?v=4"></script>
+</body>
+</html>
